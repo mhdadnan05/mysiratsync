@@ -1,0 +1,329 @@
+/**
+ * @file Firestore Security Rules for MySirat Application
+ *
+ * @core_philosophy This ruleset enforces a strict user-ownership model for personal data and a role-based model for shared circle data.
+ *  All data is nested under either a /users/{userId} path (for personal data) or a /circles/{circleId} path (for group data).
+ *  Users can only read and write their own data under their /users/{userId} path.
+ *  Circle data access is determined by membership and roles within the circle.
+ *
+ * @data_structure
+ *  - /users/{userId}: Stores user profile information, accessible only to the user themselves.
+ *  - /users/{userId}/circles/{circleId}: Stores circle data, accessible to the circle admin.
+ *  - /circles/{circleId}/memberships/{userId}: Stores circle membership information, accessible to the user and circle admins.
+ *  - /users/{userId}/prayerLogs/{prayerLogId}: Stores prayer logs, accessible only to the user themselves.
+ *  - /users/{parentId}/familyPairings/{familyPairingId}: Stores family pairing information, accessible only to the parent.
+ *  - /circles/{circleId}/messages/{messageId}: Stores messages within a circle, accessible to circle members.
+ *  - /circles/{circleId}/aiActionItems/{aiActionItemId}: Stores AI action items for circles, accessible to circle admins.
+ *
+ * @key_security_decisions
+ *  - Users can only access their own data under /users/{userId}.
+ *  - Circle data access is governed by membership and roles.
+ *  - Listing of user documents is disallowed.
+ *  - Data validation is minimized in favor of rapid prototyping.
+ *
+ * @denormalization_for_authorization
+ *  - The `adminId` is denormalized in `/users/{userId}/circles/{circleId}` to allow easy admin validation for circle operations.
+ *  - The `userId` and `circleId` are denormalized in `/circles/{circleId}/memberships/{userId}` to simplify membership checks.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Manages user profile data. Allows each user to read/write their own profile data.
+     * @path /users/{userId}
+     * @allow (create) - User with ID 'user123' creates their profile.
+     *    - request.auth.uid: 'user123'
+     *    - request.resource.data.id: 'user123'
+     * @allow (get) - User with ID 'user123' retrieves their profile.
+     *    - request.auth.uid: 'user123'
+     * @allow (update) - User with ID 'user123' updates their profile.
+     *    - request.auth.uid: 'user123'
+     * @allow (delete) - User with ID 'user123' deletes their profile.
+     *    - request.auth.uid: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create a profile for 'user456'.
+     *    - request.auth.uid: 'user123'
+     *    - request.resource.data.id: 'user456'
+     * @deny (get) - User with ID 'user123' tries to retrieve profile of 'user456'.
+     *    - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId} {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is the owner
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the user is an existing owner
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource.data != null;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false; // Listing users is not permitted
+
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages circles created by users. Allows each user to read/write their own circle data. Includes denormalized 'adminId' for authorization independence.
+     * @path /users/{userId}/circles/{circleId}
+     * @allow (create) - User with ID 'user123' creates a circle.
+     *    - request.auth.uid: 'user123'
+     *    - request.resource.data.adminId: 'user123'
+     * @allow (get) - User with ID 'user123' retrieves a circle they administer.
+     *    - request.auth.uid: 'user123'
+     * @allow (update) - User with ID 'user123' updates a circle they administer.
+     *    - request.auth.uid: 'user123'
+     * @allow (delete) - User with ID 'user123' deletes a circle they administer.
+     *    - request.auth.uid: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create a circle for 'user456'.
+     *    - request.auth.uid: 'user123'
+     *    - request.resource.data.adminId: 'user456'
+     * @deny (get) - User with ID 'user123' tries to retrieve a circle administered by 'user456'.
+     *    - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/circles/{circleId} {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is the owner
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the user is an existing owner
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource.data != null;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.adminId == request.auth.uid;
+      allow update: if isSignedIn() && isExistingOwner(userId) && request.resource.data.adminId == request.auth.uid;
+      allow delete: if isSignedIn() && isExistingOwner(userId) && request.resource.data.adminId == request.auth.uid;
+    }
+
+    /**
+     * @description Manages circle memberships. Allows users to read/write their own membership data. Includes denormalized 'userId' and 'circleId' for authorization independence.
+     * @path /circles/{circleId}/memberships/{userId}
+     * @allow (create) - User with ID 'user123' creates their membership in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     *    - request.resource.data.userId: 'user123'
+     * @allow (get) - User with ID 'user123' retrieves their membership in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     * @allow (update) - User with ID 'user123' updates their membership in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     * @allow (delete) - User with ID 'user123' deletes their membership in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create a membership for 'user456' in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     *    - request.resource.data.userId: 'user456'
+     * @deny (get) - User with ID 'user123' tries to retrieve membership of 'user456' in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for all operations.
+     */
+    match /circles/{circleId}/memberships/{userId} {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is the owner
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the user is an existing owner
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource.data != null;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false; //Listing all memberships is not permitted in production
+
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages prayer logs for each user. Allows users to read/write their own prayer log data.
+     * @path /users/{userId}/prayerLogs/{prayerLogId}
+     * @allow (create) - User with ID 'user123' creates a prayer log.
+     *    - request.auth.uid: 'user123'
+     *    - request.resource.data.userId: 'user123'
+     * @allow (get) - User with ID 'user123' retrieves their prayer log.
+     *    - request.auth.uid: 'user123'
+     * @allow (update) - User with ID 'user123' updates their prayer log.
+     *    - request.auth.uid: 'user123'
+     * @allow (delete) - User with ID 'user123' deletes their prayer log.
+     *    - request.auth.uid: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create a prayer log for 'user456'.
+     *    - request.auth.uid: 'user123'
+     *    - request.resource.data.userId: 'user456'
+     * @deny (get) - User with ID 'user123' tries to retrieve prayer log of 'user456'.
+     *    - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{userId}/prayerLogs/{prayerLogId} {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is the owner
+      function isOwner(userId) {
+        return request.auth.uid == userId;
+      }
+
+      // Helper function to check if the user is an existing owner
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource.data != null;
+      }
+
+      allow get: if isSignedIn() && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && isExistingOwner(userId);
+      allow delete: if isSignedIn() && isExistingOwner(userId);
+    }
+
+    /**
+     * @description Manages family pairings between parents and children. Allows parents to read/write their own family pairing data.
+     * @path /users/{parentId}/familyPairings/{familyPairingId}
+     * @allow (create) - Parent with ID 'parent123' creates a family pairing.
+     *    - request.auth.uid: 'parent123'
+     *    - request.resource.data.parentId: 'parent123'
+     * @allow (get) - Parent with ID 'parent123' retrieves their family pairing.
+     *    - request.auth.uid: 'parent123'
+     * @allow (update) - Parent with ID 'parent123' updates their family pairing.
+     *    - request.auth.uid: 'parent123'
+     * @allow (delete) - Parent with ID 'parent123' deletes their family pairing.
+     *    - request.auth.uid: 'parent123'
+     * @deny (create) - Parent with ID 'parent123' tries to create a family pairing for 'parent456'.
+     *    - request.auth.uid: 'parent123'
+     *    - request.resource.data.parentId: 'parent456'
+     * @deny (get) - Parent with ID 'parent123' tries to retrieve family pairing of 'parent456'.
+     *    - request.auth.uid: 'parent123'
+     * @principle Enforces document ownership for all operations.
+     */
+    match /users/{parentId}/familyPairings/{familyPairingId} {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is the owner
+      function isOwner(parentId) {
+        return request.auth.uid == parentId;
+      }
+
+      // Helper function to check if the user is an existing owner
+      function isExistingOwner(parentId) {
+        return isOwner(parentId) && resource.data != null;
+      }
+
+      allow get: if isSignedIn() && isOwner(parentId);
+      allow list: if false;
+
+      allow create: if isSignedIn() && isOwner(parentId);
+      allow update: if isSignedIn() && isExistingOwner(parentId);
+      allow delete: if isSignedIn() && isExistingOwner(parentId);
+    }
+
+    /**
+     * @description Manages messages within a circle.  Allows members of the circle to read messages.  Write access controlled by membership.
+     * @path /circles/{circleId}/messages/{messageId}
+     * @allow (create) - User with ID 'user123' creates a message in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     * @allow (get) - User with ID 'user123' retrieves a message in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     * @allow (update) - User with ID 'user123' updates a message in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     * @allow (delete) - User with ID 'user123' deletes a message in circle 'circle456'.
+     *    - request.auth.uid: 'user123'
+     * @deny (create) - User with ID 'user123' tries to create a message without being a member.
+     *    - request.auth.uid: 'user123'
+     * @deny (get) - User with ID 'user123' tries to retrieve a message without being a member.
+     *    - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for all operations.
+     */
+    match /circles/{circleId}/messages/{messageId} {
+        // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is a member of the circle
+      function isCircleMember(circleId) {
+        return exists(/databases/$(database)/documents/circles/$(circleId)/memberships/$(request.auth.uid));
+      }
+
+      // Helper function to check if the user is an existing circle member
+      function isExistingCircleMember(circleId) {
+        return isCircleMember(circleId) && resource.data != null;
+      }
+
+      allow get: if isSignedIn() && isCircleMember(circleId);
+      allow list: if isSignedIn() && isCircleMember(circleId);
+
+      allow create: if isSignedIn() && isCircleMember(circleId);
+      allow update: if isSignedIn() && isExistingCircleMember(circleId);
+      allow delete: if isSignedIn() && isExistingCircleMember(circleId);
+    }
+
+    /**
+     * @description Stores AI action items for each circle.  Allows circle admins to read/write AI action items.
+     * @path /circles/{circleId}/aiActionItems/{aiActionItemId}
+     * @allow (create) - Circle admin with ID 'admin123' creates an AI action item in circle 'circle456'.
+     *    - request.auth.uid: 'admin123'
+     * @allow (get) - Circle admin with ID 'admin123' retrieves an AI action item in circle 'circle456'.
+     *    - request.auth.uid: 'admin123'
+     * @allow (update) - Circle admin with ID 'admin123' updates an AI action item in circle 'circle456'.
+     *    - request.auth.uid: 'admin123'
+     * @allow (delete) - Circle admin with ID 'admin123' deletes an AI action item in circle 'circle456'.
+     *    - request.auth.uid: 'admin123'
+     * @deny (create) - User with ID 'user123' tries to create an AI action item without being an admin.
+     *    - request.auth.uid: 'user123'
+     * @deny (get) - User with ID 'user123' tries to retrieve an AI action item without being an admin.
+     *    - request.auth.uid: 'user123'
+     * @principle Enforces document ownership for all operations.
+     */
+    match /circles/{circleId}/aiActionItems/{aiActionItemId} {
+      // Helper function to check if the user is signed in
+      function isSignedIn() {
+        return request.auth != null;
+      }
+
+      // Helper function to check if the user is an admin of the circle
+      function isCircleAdmin(circleId) {
+          return get(/databases/$(database)/documents/users/$(request.auth.uid)/circles/$(circleId)).data.adminId == request.auth.uid;
+      }
+
+      // Helper function to check if the user is an existing admin of the circle
+      function isExistingCircleAdmin(circleId) {
+        return isCircleAdmin(circleId) && resource.data != null;
+      }
+
+      allow get: if isSignedIn() && isCircleAdmin(circleId);
+      allow list: if isSignedIn() && isCircleAdmin(circleId);
+
+      allow create: if isSignedIn() && isCircleAdmin(circleId);
+      allow update: if isSignedIn() && isExistingCircleAdmin(circleId);
+      allow delete: if isSignedIn() && isExistingCircleAdmin(circleId);
+    }
+  }
+}

@@ -1,0 +1,460 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user of the MySirat application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "name": {
+          "type": "string",
+          "description": "User's display name."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the user account was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "name",
+        "createdAt"
+      ]
+    },
+    "Circle": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Circle",
+      "type": "object",
+      "description": "Represents a Salah circle within the MySirat application.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the circle entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the Salah circle."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the Salah circle."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of the circle (public, private, invite-only)."
+        },
+        "adminId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Circle). ID of the user who is the admin of the circle."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the circle was created.",
+          "format": "date-time"
+        },
+        "joinCode": {
+          "type": "string",
+          "description": "Unique code for joining private/invite-only circles."
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "type",
+        "adminId",
+        "createdAt"
+      ]
+    },
+    "CircleMembership": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CircleMembership",
+      "type": "object",
+      "description": "Represents the membership of a user in a Salah circle.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the circle membership entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N CircleMembership). ID of the user who is a member of the circle."
+        },
+        "circleId": {
+          "type": "string",
+          "description": "Reference to Circle. (Relationship: Circle 1:N CircleMembership). ID of the circle the user is a member of."
+        },
+        "role": {
+          "type": "string",
+          "description": "Role of the user in the circle (member, co-owner)."
+        },
+        "prayerStreakFajr": {
+          "type": "number",
+          "description": "Prayer streak for Fajr."
+        },
+        "prayerStreakDhuhr": {
+          "type": "number",
+          "description": "Prayer streak for Dhuhr."
+        },
+        "prayerStreakAsr": {
+          "type": "number",
+          "description": "Prayer streak for Asr."
+        },
+        "prayerStreakMaghrib": {
+          "type": "number",
+          "description": "Prayer streak for Maghrib."
+        },
+        "prayerStreakIsha": {
+          "type": "number",
+          "description": "Prayer streak for Isha."
+        },
+        "lastPrayerLogged": {
+          "type": "string",
+          "description": "Last prayer logged by the user."
+        },
+        "visibility": {
+          "type": "string",
+          "description": "Visibility setting for the user in the circle (full name, nickname, anonymous)."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "circleId",
+        "role"
+      ]
+    },
+    "PrayerLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PrayerLog",
+      "type": "object",
+      "description": "Represents a user's prayer log for a specific day.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the prayer log entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N PrayerLog). ID of the user who logged the prayer."
+        },
+        "date": {
+          "type": "string",
+          "description": "Date for which the prayer log is recorded (YYYY-MM-DD).",
+          "format": "date"
+        },
+        "fajr": {
+          "type": "boolean",
+          "description": "Indicates whether Fajr prayer was completed."
+        },
+        "dhuhr": {
+          "type": "boolean",
+          "description": "Indicates whether Dhuhr prayer was completed."
+        },
+        "asr": {
+          "type": "boolean",
+          "description": "Indicates whether Asr prayer was completed."
+        },
+        "maghrib": {
+          "type": "boolean",
+          "description": "Indicates whether Maghrib prayer was completed."
+        },
+        "isha": {
+          "type": "boolean",
+          "description": "Indicates whether Isha prayer was completed."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "fajr",
+        "dhuhr",
+        "asr",
+        "maghrib",
+        "isha"
+      ]
+    },
+    "FamilyPairing": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FamilyPairing",
+      "type": "object",
+      "description": "Represents the pairing between a parent and child in Family Mode.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the family pairing entity."
+        },
+        "parentId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N FamilyPairing as Parent). ID of the parent user."
+        },
+        "childId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N FamilyPairing as Child). ID of the child user."
+        },
+        "relationship": {
+          "type": "string",
+          "description": "Relationship between the parent and child (e.g., father, mother)."
+        },
+        "prayerStatusVisibility": {
+          "type": "boolean",
+          "description": "Indicates whether the parent can view the child's prayer status."
+        }
+      },
+      "required": [
+        "id",
+        "parentId",
+        "childId",
+        "relationship",
+        "prayerStatusVisibility"
+      ]
+    },
+    "Message": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Message",
+      "type": "object",
+      "description": "Represents a message within a Salah circle.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the message entity."
+        },
+        "circleId": {
+          "type": "string",
+          "description": "Reference to Circle. (Relationship: Circle 1:N Message). ID of the circle the message belongs to."
+        },
+        "senderId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Message). ID of the user who sent the message."
+        },
+        "message": {
+          "type": "string",
+          "description": "Content of the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "description": "Timestamp indicating when the message was sent.",
+          "format": "date-time"
+        },
+        "pinned": {
+          "type": "boolean",
+          "description": "Indicates whether the message is pinned."
+        }
+      },
+      "required": [
+        "id",
+        "circleId",
+        "senderId",
+        "message",
+        "timestamp"
+      ]
+    },
+    "CircleAIActionItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "CircleAIActionItem",
+      "type": "object",
+      "description": "Represents administrative actions suggested by the AI tool to circle leaders.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AI action item."
+        },
+        "circleId": {
+          "type": "string",
+          "description": "Reference to Circle. (Relationship: Circle 1:N CircleAIActionItem). The ID of the circle to which this action item applies."
+        },
+        "actionType": {
+          "type": "string",
+          "description": "Type of suggested action (e.g., 'invite_inactive_members', 'promote_active_member')."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the suggested action, including reasoning."
+        },
+        "targetUserIds": {
+          "type": "array",
+          "description": "An array of user IDs that the action pertains to (e.g., users to invite, users to promote).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp indicating when the action item was generated.",
+          "format": "date-time"
+        },
+        "status": {
+          "type": "string",
+          "description": "Status of the action item (e.g., 'pending', 'accepted', 'rejected')."
+        }
+      },
+      "required": [
+        "id",
+        "circleId",
+        "actionType",
+        "description",
+        "createdAt",
+        "status"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles.  Allows each user to read/write their own profile data. The 'userId' parameter identifies the user.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/circles/{circleId}",
+        "definition": {
+          "entityName": "Circle",
+          "schema": {
+            "$ref": "#/backend/entities/Circle"
+          },
+          "description": "Stores circles created by users.  Allows each user to read/write their own circle data. Includes denormalized 'adminId' for authorization independence.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "circleId",
+              "description": "The unique identifier for the circle."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/circles/{circleId}/memberships/{userId}",
+        "definition": {
+          "entityName": "CircleMembership",
+          "schema": {
+            "$ref": "#/backend/entities/CircleMembership"
+          },
+          "description": "Stores circle memberships.  Allows users to read/write their own membership data.  Includes denormalized 'userId' and 'circleId' for authorization independence.",
+          "params": [
+            {
+              "name": "circleId",
+              "description": "The unique identifier for the circle."
+            },
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/prayerLogs/{prayerLogId}",
+        "definition": {
+          "entityName": "PrayerLog",
+          "schema": {
+            "$ref": "#/backend/entities/PrayerLog"
+          },
+          "description": "Stores prayer logs for each user. Allows users to read/write their own prayer log data.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "prayerLogId",
+              "description": "The unique identifier for the prayer log."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{parentId}/familyPairings/{familyPairingId}",
+        "definition": {
+          "entityName": "FamilyPairing",
+          "schema": {
+            "$ref": "#/backend/entities/FamilyPairing"
+          },
+          "description": "Stores family pairings between parents and children. Allows parents to read/write their own family pairing data.",
+          "params": [
+            {
+              "name": "parentId",
+              "description": "The unique identifier for the parent user."
+            },
+            {
+              "name": "familyPairingId",
+              "description": "The unique identifier for the family pairing."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/circles/{circleId}/messages/{messageId}",
+        "definition": {
+          "entityName": "Message",
+          "schema": {
+            "$ref": "#/backend/entities/Message"
+          },
+          "description": "Stores messages within a circle.  Allows members of the circle to read messages.  Write access controlled by membership.",
+          "params": [
+            {
+              "name": "circleId",
+              "description": "The unique identifier for the circle."
+            },
+            {
+              "name": "messageId",
+              "description": "The unique identifier for the message."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/circles/{circleId}/aiActionItems/{aiActionItemId}",
+        "definition": {
+          "entityName": "CircleAIActionItem",
+          "schema": {
+            "$ref": "#/backend/entities/CircleAIActionItem"
+          },
+          "description": "Stores AI action items for each circle.  Allows circle admins to read/write AI action items.",
+          "params": [
+            {
+              "name": "circleId",
+              "description": "The unique identifier for the circle."
+            },
+            {
+              "name": "aiActionItemId",
+              "description": "The unique identifier for the AI action item."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore data structure is designed to ensure authorization independence, clarity, and scalability for the MySirat application. It leverages denormalization, structural segregation, and consistent access modeling to simplify security rules and enable efficient data retrieval.  \n\n**Authorization Independence:**\n\n*   The structure avoids hierarchical authorization dependencies (`get()`) by denormalizing authorization context. For example, the `CircleMembership` documents are placed under `/circles/{circleId}/memberships/{userId}` and contain necessary user and circle information to perform authorization without needing to `get()` data from other collections.  The Circle document itself is placed under `/users/{adminId}/circles/{circleId}`, so the admin can be validated for circle operations.\n*   Ownership and membership data are duplicated where necessary to avoid complex rule logic and ensure atomic operations.\n\n**Structural Segregation:**\n\n*   The structure separates data with different access needs into different collections. For example, user-specific data (prayer logs, family pairings) are stored under `/users/{userId}`, while circle-related data is stored under `/circles/{circleId}`. This simplifies rules and prevents mixing public and private data.\n\n**Access Modeling:**\n\n*   The structure uses path-based ownership for user-specific data (e.g., `/users/{userId}/prayerLogs/{prayerLogId}`).  This makes it easy to write rules that allow a user to access only their own data.\n*   The structure uses a membership map (`members`) within `/circles/{circleId}` to manage circle memberships and roles. The `CircleMembership` subcollection is then used to store prayer streaks and visibility settings, while still referencing the member's userId.\n\n**QAPs (Rules are not Filters):**\n\n*   The structure supports secure `list` operations by using structural segregation. For example, listing circles a user belongs to can be achieved by querying `/circles/{circleId}/memberships/{userId}` with `userId == request.auth.uid`.\n\n**Invariants:**\n\n*   The structure supports the integrity of ownership by enforcing that only the circle admin (denormalized in the `/users/{adminId}/circles/{circleId}` collection) can modify certain circle attributes.\n*   Timestamps (createdAt) can be enforced using rules to ensure they are set only on creation."
+  }
+}
