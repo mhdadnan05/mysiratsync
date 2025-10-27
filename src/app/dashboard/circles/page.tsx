@@ -1,4 +1,5 @@
 
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -27,6 +28,8 @@ export default function CirclesPage({
     ? circles.filter(circle => circle.type === 'family')
     : circles;
 
+  const createCircleLink = isFamilyPage ? "/dashboard/circles/create?family=true" : "/dashboard/circles/create";
+
   return (
     <div className="space-y-8">
        {isFamilyPage && (
@@ -47,7 +50,7 @@ export default function CirclesPage({
           </p>
         </div>
         <Button asChild>
-          <Link href="/dashboard/circles/create">
+          <Link href={createCircleLink}>
             <PlusCircle className="mr-2 h-4 w-4" />
             Create Circle
           </Link>
@@ -61,7 +64,7 @@ export default function CirclesPage({
                 <h3 className="text-xl font-headline font-semibold">No Family Circles Yet</h3>
                 <p className="mb-4">Create a family circle to start tracking prayers together.</p>
                 <Button asChild>
-                    <Link href="/dashboard/circles/create">
+                    <Link href="/dashboard/circles/create?family=true">
                         <PlusCircle className="mr-2 h-4 w-4" />
                         Create Family Circle
                     </Link>

@@ -1,9 +1,10 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button"
@@ -21,6 +22,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Heart, Lock, Users } from "lucide-react"
 import { Label } from "@/components/ui/label";
+import { circles, currentUser } from "@/lib/placeholder-data";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters.").max(50),
@@ -32,29 +34,53 @@ const formSchema = z.object({
 
 export function CreateCircleForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { toast } = useToast();
   
+  const isFamilyFlow = searchParams.get('family') === 'true';
+
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: "",
       description: "",
-      type: "private",
+      type: isFamilyFlow ? "family" : "private",
     },
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
     // In a real application, you would send this data to your backend.
-    console.log("Creating circle:", values)
+    console.log("Creating circle:", values);
+
+    // For this prototype, we'll add it to the placeholder data.
+    const newCircle = {
+      id: `circle${Date.now()}`,
+      name: values.name,
+      description: values.description || '',
+      type: values.type,
+      admin_id: currentUser.id,
+      members: [currentUser.id],
+      settings: {
+        visibility: 'named' as const,
+        max_members: 100,
+        notifications_enabled: true,
+      },
+      imageUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
+      imageHint: 'community prayer',
+    };
+    circles.unshift(newCircle);
     
-    // For now, we'll just simulate a successful creation.
     toast({
       title: "Circle Created!",
       description: `Your new circle "${values.name}" has been created successfully.`,
     });
 
-    // Redirect to the circles page after creation.
-    router.push("/dashboard/circles");
+    // Redirect to the appropriate circles page after creation.
+    if (values.type === 'family') {
+        router.push("/dashboard/circles?family=true");
+    } else {
+        router.push("/dashboard/circles");
+    }
   }
 
   return (
@@ -100,6 +126,7 @@ export function CreateCircleForm() {
                   onValueChange={field.onChange}
                   defaultValue={field.value}
                   className="grid md:grid-cols-3 gap-4"
+                  disabled={isFamilyFlow}
                 >
                   <FormItem>
                     <Label className="flex flex-col items-center justify-center rounded-md border-2 border-muted bg-popover p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary">
