@@ -2,21 +2,21 @@ import { StatsCards } from "@/components/dashboard/stats-cards";
 import { PrayerTracker } from "@/components/dashboard/prayer-tracker";
 import { PrayerChart } from "@/components/dashboard/prayer-chart";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
+import { YourCircles } from "@/components/dashboard/your-circles";
 
 export default function DashboardPage() {
   return (
     <div className="grid gap-8">
       <StatsCards />
-      <div className="grid md:grid-cols-3 gap-8">
-        <div className="md:col-span-1">
-          <PrayerTracker />
-        </div>
-        <div className="md:col-span-2">
+      <div className="grid xl:grid-cols-3 gap-8">
+        <div className="xl:col-span-2 grid gap-8">
+          <YourCircles />
           <PrayerChart />
         </div>
-      </div>
-      <div>
-        <RecentActivity />
+        <div className="xl:col-span-1 grid gap-8">
+          <PrayerTracker />
+          <RecentActivity />
+        </div>
       </div>
     </div>
   );

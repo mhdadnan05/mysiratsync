@@ -63,7 +63,9 @@ function CirclesPageContent() {
       {displayedCircles.length === 0 ? (
         <Card>
             <CardContent className="p-8 text-center text-muted-foreground">
-                <Heart className="mx-auto h-12 w-12 mb-4" />
+                <div className="mx-auto h-12 w-12 mb-4 flex items-center justify-center rounded-full bg-primary/10 text-primary">
+                  {isFamilyPage ? <Heart /> : <Users />}
+                </div>
                 <h3 className="text-xl font-headline font-semibold">No {isFamilyPage ? "Family" : ""} Circles Yet</h3>
                 <p className="mb-4">Create a {isFamilyPage ? "family" : ""} circle to start tracking prayers together.</p>
                 <Button asChild>
