@@ -11,23 +11,14 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft } from "lucide-react";
 import { useAuth, FirebaseClientProvider } from "@/firebase";
-import { sendPasswordResetEmail } from "firebase/auth";
+import { Auth, sendPasswordResetEmail } from "firebase/auth";
 
-function ForgotPasswordContent() {
+function ForgotPasswordForm({ auth }: { auth: Auth }) {
   const [email, setEmail] = useState('');
   const { toast } = useToast();
-  const auth = useAuth();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!auth) {
-      toast({
-        title: "Error",
-        description: "Authentication service is not available. Please try again later.",
-        variant: "destructive",
-      });
-      return;
-    }
     if (!email) {
       toast({
         title: "Email Required",
@@ -56,6 +47,38 @@ function ForgotPasswordContent() {
   };
 
   return (
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="space-y-2">
+        <Label htmlFor="email">Email</Label>
+        <Input 
+          id="email" 
+          type="email" 
+          placeholder="m@example.com" 
+          required 
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+      </div>
+      <Button type="submit" className="w-full">
+        Send Reset Link
+      </Button>
+    </form>
+  );
+}
+
+function ForgotPasswordContent() {
+  const auth = useAuth();
+  const { toast } = useToast();
+
+  if (!auth) {
+      toast({
+        title: "Error",
+        description: "Authentication service is not available. Please try again later.",
+        variant: "destructive",
+      });
+  }
+
+  return (
     <div className="w-full h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
       <div className="w-full max-w-md mx-auto">
         <div className="text-center mb-8">
@@ -73,22 +96,7 @@ function ForgotPasswordContent() {
             <CardDescription>We'll email you a link to reset your password.</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="m@example.com" 
-                  required 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <Button type="submit" className="w-full">
-                Send Reset Link
-              </Button>
-            </form>
+            {auth ? <ForgotPasswordForm auth={auth} /> : <p>Loading...</p>}
           </CardContent>
         </Card>
         <div className="mt-4 text-center text-sm">
