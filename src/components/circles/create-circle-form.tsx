@@ -3,6 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import * as z from "zod"
+import { useRouter } from "next/navigation";
+import { useToast } from "@/hooks/use-toast";
 
 import { Button } from "@/components/ui/button"
 import {
@@ -28,6 +30,9 @@ const formSchema = z.object({
 })
 
 export function CreateCircleForm() {
+  const router = useRouter();
+  const { toast } = useToast();
+  
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -38,7 +43,17 @@ export function CreateCircleForm() {
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values)
+    // In a real application, you would send this data to your backend.
+    console.log("Creating circle:", values)
+    
+    // For now, we'll just simulate a successful creation.
+    toast({
+      title: "Circle Created!",
+      description: `Your new circle "${values.name}" has been created successfully.`,
+    });
+
+    // Redirect to the circles page after creation.
+    router.push("/dashboard/circles");
   }
 
   return (
