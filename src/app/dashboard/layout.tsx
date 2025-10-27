@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Heart, Home, Settings, Users } from "lucide-react";
 import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
@@ -53,7 +54,7 @@ export default function DashboardLayout({
             <SidebarMenu>
                 <SidebarMenuItem>
                   <SidebarMenuButton asChild>
-                    <Link href="#">
+                    <Link href="/dashboard/settings">
                       <Settings />
                       Settings
                     </Link>

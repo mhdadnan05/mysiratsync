@@ -1,3 +1,6 @@
+
+"use client"
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Button } from "@/components/ui/button"
 import {
@@ -10,10 +13,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { currentUser } from "@/lib/placeholder-data"
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export function UserNav() {
   const user = currentUser;
   const userInitials = user.name.split(' ').map(n => n[0]).join('');
+  const router = useRouter();
+
+  const handleLogout = () => {
+    // In a real app, you would have actual logout logic here
+    router.push('/');
+  }
 
   return (
     <DropdownMenu>
@@ -36,18 +47,18 @@ export function UserNav() {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          <DropdownMenuItem>
-            Profile
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/profile">Profile</Link>
           </DropdownMenuItem>
           <DropdownMenuItem>
             Billing
           </DropdownMenuItem>
-          <DropdownMenuItem>
-            Settings
+          <DropdownMenuItem asChild>
+            <Link href="/dashboard/settings">Settings</Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout}>
           Log out
         </DropdownMenuItem>
       </DropdownMenuContent>
