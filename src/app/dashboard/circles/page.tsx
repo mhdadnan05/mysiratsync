@@ -1,4 +1,6 @@
 
+'use client';
+
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -128,16 +130,10 @@ function CirclesPageContent() {
   )
 }
 
-
-function CirclesClientPage() {
-    "use client";
-    return <CirclesPageContent />;
-}
-
 export default function CirclesPage() {
   return (
     <Suspense fallback={<div>Loading circles...</div>}>
-      <CirclesClientPage />
+      <CirclesPageContent />
     </Suspense>
   )
 }
