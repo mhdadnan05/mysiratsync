@@ -16,6 +16,7 @@ import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { formatDistanceToNow } from "date-fns";
 import { useCircles } from "@/context/circles-context";
+import { Users as UsersIcon } from "lucide-react";
 
 export default function CirclePage() {
   const params = useParams();
@@ -23,10 +24,11 @@ export default function CirclePage() {
   const id = params.id as string;
 
   const circle = circles.find(c => c.id === id) as Circle;
-  const members = circleMembers[id] as CircleMember[];
-  const messages = circleMessages[id] as CircleMessage[];
+  // Fallback to an empty array if members or messages don't exist for the new circle
+  const members = circleMembers[id] as CircleMember[] || [];
+  const messages = circleMessages[id] as CircleMessage[] || [];
 
-  if (!circle || !members) {
+  if (!circle) {
     notFound();
   }
   
@@ -92,7 +94,7 @@ export default function CirclePage() {
                     <CardTitle className="font-headline">Members ({members.length})</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                {members.map(member => (
+                {members.length > 0 ? members.map(member => (
                     <div key={member.userId} className="flex items-center gap-4">
                         <Avatar className="h-10 w-10">
                             <AvatarImage src={member.avatarUrl} data-ai-hint={member.imageHint} />
@@ -104,7 +106,13 @@ export default function CirclePage() {
                         </div>
                         <Button variant="ghost" size="sm">View</Button>
                     </div>
-                ))}
+                )) : (
+                  <div className="text-center text-muted-foreground p-8">
+                    <UsersIcon className="mx-auto h-12 w-12" />
+                    <h3 className="mt-4 text-lg font-semibold">No Members Yet</h3>
+                    <p className="mt-2 text-sm">Invite people to join your circle!</p>
+                  </div>
+                )}
                 </CardContent>
             </Card>
         </TabsContent>
@@ -114,7 +122,7 @@ export default function CirclePage() {
                 <CardTitle className="font-headline flex items-center gap-2"><MessageCircle className="h-6 w-6"/> Group Feed</CardTitle>
               </CardHeader>
               <CardContent className="flex-1 overflow-y-auto space-y-6">
-                {messages?.map(message => (
+                {messages.length > 0 ? messages.map(message => (
                   <div key={message.id} className="flex items-start gap-3">
                     <Avatar>
                       <AvatarImage src={message.avatarUrl} data-ai-hint={message.imageHint} />
@@ -135,8 +143,7 @@ export default function CirclePage() {
                        </div>
                     </div>
                   </div>
-                ))}
-                {!messages && <p className="text-muted-foreground text-center">No messages yet.</p>}
+                )) : <p className="text-muted-foreground text-center">No messages yet. Start the conversation!</p>}
               </CardContent>
               <CardContent className="p-4 border-t">
                  <div className="relative">
