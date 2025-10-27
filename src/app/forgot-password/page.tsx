@@ -19,6 +19,14 @@ export default function ForgotPasswordPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!auth) {
+      toast({
+        title: "Error",
+        description: "Authentication service is not available. Please try again later.",
+        variant: "destructive",
+      });
+      return;
+    }
     if (!email) {
       toast({
         title: "Email Required",
@@ -36,11 +44,13 @@ export default function ForgotPasswordPage() {
         });
       })
       .catch((error) => {
+        // Firebase often returns a generic error for security reasons if the email doesn't exist.
+        // So, we show a generic success message to prevent user enumeration attacks.
         toast({
-          title: "Error",
-          description: error.message,
-          variant: "destructive",
+          title: "Password Reset Link Sent",
+          description: `If an account exists for ${email}, you will receive a password reset link.`,
         });
+        console.error("Password reset error:", error);
       });
   };
 
