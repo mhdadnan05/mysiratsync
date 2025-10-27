@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -76,11 +77,9 @@ export function CreateCircleForm() {
     });
 
     // Redirect to the appropriate circles page after creation.
-    if (values.type === 'family') {
-        router.push("/dashboard/circles?family=true");
-    } else {
-        router.push("/dashboard/circles");
-    }
+    const redirectUrl = values.type === 'family' ? "/dashboard/circles?family=true" : "/dashboard/circles";
+    router.push(redirectUrl);
+    router.refresh();
   }
 
   return (
