@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import Link from "next/link";
@@ -12,6 +13,7 @@ import { Badge } from "@/components/ui/badge";
 import { Circle } from "@/lib/types";
 import { useSearchParams } from "next/navigation";
 import { useCircles } from "@/context/circles-context";
+import { Suspense } from "react";
 
 const circleIcons = {
   public: <Users className="h-4 w-4" />,
@@ -19,7 +21,7 @@ const circleIcons = {
   family: <Heart className="h-4 w-4" />,
 };
 
-export default function CirclesPage() {
+function CirclesPageContent() {
   const searchParams = useSearchParams();
   const { circles } = useCircles();
 
@@ -27,7 +29,7 @@ export default function CirclesPage() {
 
   const displayedCircles: Circle[] = isFamilyPage
     ? circles.filter(circle => circle.type === 'family')
-    : circles;
+    : circles.filter(c => c.type !== 'family');
 
   const createCircleLink = isFamilyPage ? "/dashboard/circles/create?family=true" : "/dashboard/circles/create";
 
@@ -62,12 +64,12 @@ export default function CirclesPage() {
         <Card>
             <CardContent className="p-8 text-center text-muted-foreground">
                 <Heart className="mx-auto h-12 w-12 mb-4" />
-                <h3 className="text-xl font-headline font-semibold">No Family Circles Yet</h3>
-                <p className="mb-4">Create a family circle to start tracking prayers together.</p>
+                <h3 className="text-xl font-headline font-semibold">No {isFamilyPage ? "Family" : ""} Circles Yet</h3>
+                <p className="mb-4">Create a {isFamilyPage ? "family" : ""} circle to start tracking prayers together.</p>
                 <Button asChild>
-                    <Link href="/dashboard/circles/create?family=true">
+                    <Link href={createCircleLink}>
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Create Family Circle
+                        Create {isFamilyPage ? "Family" : ""} Circle
                     </Link>
                 </Button>
             </CardContent>
@@ -124,5 +126,13 @@ export default function CirclesPage() {
         </div>
       )}
     </div>
+  )
+}
+
+export default function CirclesPage() {
+  return (
+    <Suspense fallback={<div>Loading circles...</div>}>
+      <CirclesPageContent />
+    </Suspense>
   )
 }
