@@ -5,7 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { Suspense } from "react";
 
-function CreateCircleContent({ isFamily }: { isFamily: boolean }) {
+function CreateCircleContent({ searchParams }: { searchParams?: { family?: string } }) {
+  const isFamily = searchParams?.family === 'true';
   const backLink = isFamily ? "/dashboard/circles?family=true" : "/dashboard/circles";
   return (
     <div className="max-w-2xl mx-auto">
@@ -34,10 +35,9 @@ function CreateCircleContent({ isFamily }: { isFamily: boolean }) {
 
 
 export default function CreateCirclePage({ searchParams }: { searchParams?: { family?: string } }) {
-  const isFamily = searchParams?.family === 'true';
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <CreateCircleContent isFamily={isFamily} />
+      <CreateCircleContent searchParams={searchParams} />
     </Suspense>
   )
 }
