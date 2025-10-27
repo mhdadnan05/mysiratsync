@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -23,7 +22,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Heart, Lock, Users } from "lucide-react"
 import { Label } from "@/components/ui/label";
-import { circles, currentUser } from "@/lib/placeholder-data";
+import { currentUser } from "@/lib/placeholder-data";
+import { useCircles } from "@/context/circles-context";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters.").max(50),
@@ -37,6 +37,7 @@ export function CreateCircleForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();
+  const { addCircle } = useCircles();
   
   const isFamilyFlow = searchParams.get('family') === 'true';
 
@@ -50,10 +51,6 @@ export function CreateCircleForm() {
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    // In a real application, you would send this data to your backend.
-    console.log("Creating circle:", values);
-
-    // For this prototype, we'll add it to the placeholder data.
     const newCircle = {
       id: `circle${Date.now()}`,
       name: values.name,
@@ -69,17 +66,16 @@ export function CreateCircleForm() {
       imageUrl: `https://picsum.photos/seed/${Date.now()}/600/400`,
       imageHint: 'community prayer',
     };
-    circles.unshift(newCircle);
+    
+    addCircle(newCircle);
     
     toast({
       title: "Circle Created!",
       description: `Your new circle "${values.name}" has been created successfully.`,
     });
 
-    // Redirect to the appropriate circles page after creation.
     const redirectUrl = values.type === 'family' ? "/dashboard/circles?family=true" : "/dashboard/circles";
     router.push(redirectUrl);
-    router.refresh();
   }
 
   return (

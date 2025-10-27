@@ -1,4 +1,5 @@
 
+"use client";
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -6,9 +7,11 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription }
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PlusCircle, Users, Lock, Heart, ArrowLeft } from "lucide-react";
 import Image from "next/image";
-import { circles, users } from "@/lib/placeholder-data";
+import { users } from "@/lib/placeholder-data";
 import { Badge } from "@/components/ui/badge";
 import { Circle } from "@/lib/types";
+import { useSearchParams } from "next/navigation";
+import { useCircles } from "@/context/circles-context";
 
 const circleIcons = {
   public: <Users className="h-4 w-4" />,
@@ -16,13 +19,11 @@ const circleIcons = {
   family: <Heart className="h-4 w-4" />,
 };
 
-export default function CirclesPage({
-  searchParams,
-}: {
-  searchParams?: { [key: string]: string | string[] | undefined };
-}) {
+export default function CirclesPage() {
+  const searchParams = useSearchParams();
+  const { circles } = useCircles();
 
-  const isFamilyPage = searchParams?.family === 'true';
+  const isFamilyPage = searchParams.get('family') === 'true';
 
   const displayedCircles: Circle[] = isFamilyPage
     ? circles.filter(circle => circle.type === 'family')

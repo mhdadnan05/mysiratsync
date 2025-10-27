@@ -1,16 +1,18 @@
+
+"use client";
+
 import { AiSuggestions } from "@/components/circles/ai-suggestions";
 import { Button } from "@/components/ui/button";
-import { circles } from "@/lib/placeholder-data";
+import { useCircles } from "@/context/circles-context";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 
-type CircleSettingsPageProps = {
-    params: { id: string };
-};
-
-export default function CircleSettingsPage({ params }: CircleSettingsPageProps) {
-    const circle = circles.find(c => c.id === params.id);
+export default function CircleSettingsPage() {
+    const params = useParams();
+    const { circles } = useCircles();
+    const id = params.id as string;
+    const circle = circles.find(c => c.id === id);
 
     if (!circle) {
         notFound();
@@ -20,7 +22,7 @@ export default function CircleSettingsPage({ params }: CircleSettingsPageProps) 
         <div className="space-y-6">
             <div className="mb-4">
                 <Button variant="ghost" asChild>
-                    <Link href={`/dashboard/circles/${params.id}`} className="flex items-center gap-2">
+                    <Link href={`/dashboard/circles/${id}`} className="flex items-center gap-2">
                         <ArrowLeft className="h-4 w-4" />
                         Back to Circle
                     </Link>
@@ -32,7 +34,7 @@ export default function CircleSettingsPage({ params }: CircleSettingsPageProps) 
                 </h1>
                 <p className="text-muted-foreground">Manage your circle settings and get AI-powered help.</p>
             </div>
-            <AiSuggestions circleId={params.id} />
+            <AiSuggestions circleId={id} />
              {/* Other settings cards can go here */}
         </div>
     );

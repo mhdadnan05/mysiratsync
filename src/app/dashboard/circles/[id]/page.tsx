@@ -1,10 +1,13 @@
+
+"use client";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Circle, CircleMember, CircleMessage } from "@/lib/types";
-import { circles, circleMembers, circleMessages } from "@/lib/placeholder-data";
-import { notFound } from "next/navigation";
+import { circleMembers, circleMessages } from "@/lib/placeholder-data";
+import { notFound, useParams } from "next/navigation";
 import Image from "next/image";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, MessageCircle, Settings, Share2, Users, Crown, Shield } from "lucide-react";
@@ -12,15 +15,16 @@ import Link from "next/link";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
 import { formatDistanceToNow } from "date-fns";
+import { useCircles } from "@/context/circles-context";
 
-type CirclePageProps = {
-  params: { id: string };
-};
+export default function CirclePage() {
+  const params = useParams();
+  const { circles } = useCircles();
+  const id = params.id as string;
 
-export default function CirclePage({ params }: CirclePageProps) {
-  const circle = circles.find(c => c.id === params.id) as Circle;
-  const members = circleMembers[params.id] as CircleMember[];
-  const messages = circleMessages[params.id] as CircleMessage[];
+  const circle = circles.find(c => c.id === id) as Circle;
+  const members = circleMembers[id] as CircleMember[];
+  const messages = circleMessages[id] as CircleMessage[];
 
   if (!circle || !members) {
     notFound();
