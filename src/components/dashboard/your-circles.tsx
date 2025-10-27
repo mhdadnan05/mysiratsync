@@ -50,7 +50,7 @@ export function YourCircles() {
           </div>
         ) : (
           <div className="grid gap-6 sm:grid-cols-2">
-            {nonFamilyCircles.slice(0, 2).map((circle) => (
+            {nonFamilyCircles.map((circle) => (
               <Link href={`/dashboard/circles/${circle.id}`} key={circle.id} className="block group">
                 <div className="rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden h-full transition-all group-hover:shadow-md group-hover:-translate-y-1">
                    <div className="relative h-24 w-full">
