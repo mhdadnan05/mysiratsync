@@ -3,7 +3,7 @@
 
 import Link from "next/link";
 import { Heart, Home, Settings, Users } from "lucide-react";
-import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter } from "@/components/ui/sidebar";
+import { SidebarProvider, Sidebar, SidebarHeader, SidebarContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarFooter, SidebarTrigger } from "@/components/ui/sidebar";
 import { SiratSyncLogo } from "@/components/logo";
 import { UserNav } from "@/components/dashboard/user-nav";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { CirclesProvider } from "@/context/circles-context";
 import { useUser } from "@/firebase";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 export default function DashboardLayout({
   children,
@@ -19,6 +20,7 @@ export default function DashboardLayout({
 }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const isMobile = useIsMobile();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -87,6 +89,7 @@ export default function DashboardLayout({
         </Sidebar>
         <div className="flex flex-col flex-1">
           <header className="sticky top-0 z-10 flex h-[57px] items-center gap-1 border-b bg-background px-4">
+            {isMobile && <SidebarTrigger />}
             <h1 className="text-xl font-semibold font-headline">Dashboard</h1>
             <div className="ml-auto flex items-center gap-2">
               <Button variant="outline" size="sm">Upgrade</Button>
