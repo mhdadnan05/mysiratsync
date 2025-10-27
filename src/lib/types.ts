@@ -1,3 +1,4 @@
+
 export type User = {
   id: string;
   name: string;
@@ -67,8 +68,8 @@ export type CircleMessage = {
 
 export type Activity = {
   id: string;
-  circleId: string;
-  circleName: string;
+  circleId?: string;
+  userId?: string;
   text: string;
   timestamp: string;
 };

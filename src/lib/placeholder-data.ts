@@ -1,3 +1,4 @@
+
 import { User, Circle, UserStats, CircleMember, CircleMessage, Activity } from './types';
 
 export const users: User[] = [
@@ -97,7 +98,10 @@ export const circleMessages: { [circleId: string]: CircleMessage[] } = {
 };
 
 export const recentActivity: Activity[] = [
-    { id: 'act1', circleId: 'circle789', circleName: 'Fajr Warriors', text: 'Aaliyah Karim just hit a 20-day streak! Masha\'Allah!', timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString() },
-    { id: 'act2', circleId: 'circle789', circleName: 'Fajr Warriors', text: '80% of the group prayed Isha yesterday. Alhamdulillah!', timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString() },
-    { id: 'act3', circleId: 'circleFamily', circleName: 'The Khan Family', text: 'Yusuf logged all his prayers today!', timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString() },
+    { id: 'act4', userId: 'user456', text: 'Aaliyah Karim logged in.', timestamp: new Date(Date.now() - 10 * 60 * 1000).toISOString() },
+    { id: 'act1', circleId: 'circle789', text: 'Aaliyah Karim just hit a 20-day streak in Fajr Warriors! Masha\'Allah!', timestamp: new Date(Date.now() - 30 * 60 * 1000).toISOString() },
+    { id: 'act5', userId: 'user789', circleId: 'circleFamily', text: 'Yusuf Khan created a new circle: The Khan Family.', timestamp: new Date(Date.now() - 45 * 60 * 1000).toISOString() },
+    { id: 'act2', circleId: 'circle789', text: '80% of the group prayed Isha yesterday in Fajr Warriors. Alhamdulillah!', timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString() },
+    { id: 'act3', circleId: 'circleFamily', text: 'Yusuf logged all his prayers today in The Khan Family!', timestamp: new Date(Date.now() - 8 * 60 * 60 * 1000).toISOString() },
+    { id: 'act6', userId: 'user123', text: 'Zayn Al-Din logged in.', timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString() },
 ];
