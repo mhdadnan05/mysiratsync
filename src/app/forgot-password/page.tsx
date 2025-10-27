@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -9,10 +10,10 @@ import { SiratSyncLogo } from "@/components/logo";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft } from "lucide-react";
-import { useAuth } from "@/firebase";
+import { useAuth, FirebaseClientProvider } from "@/firebase";
 import { sendPasswordResetEmail } from "firebase/auth";
 
-export default function ForgotPasswordPage() {
+function ForgotPasswordContent() {
   const [email, setEmail] = useState('');
   const { toast } = useToast();
   const auth = useAuth();
@@ -99,4 +100,12 @@ export default function ForgotPasswordPage() {
       </div>
     </div>
   )
+}
+
+export default function ForgotPasswordPage() {
+    return (
+        <FirebaseClientProvider>
+            <ForgotPasswordContent />
+        </FirebaseClientProvider>
+    )
 }
