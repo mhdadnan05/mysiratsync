@@ -9,10 +9,13 @@ import { SiratSyncLogo } from "@/components/logo";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft } from "lucide-react";
+import { useAuth } from "@/firebase";
+import { sendPasswordResetEmail } from "firebase/auth";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
   const { toast } = useToast();
+  const auth = useAuth();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,10 +27,21 @@ export default function ForgotPasswordPage() {
       });
       return;
     }
-    toast({
-      title: "Password Reset Link Sent",
-      description: `If an account exists for ${email}, you will receive a password reset link.`,
-    });
+    
+    sendPasswordResetEmail(auth, email)
+      .then(() => {
+        toast({
+          title: "Password Reset Link Sent",
+          description: `If an account exists for ${email}, you will receive a password reset link.`,
+        });
+      })
+      .catch((error) => {
+        toast({
+          title: "Error",
+          description: error.message,
+          variant: "destructive",
+        });
+      });
   };
 
   return (

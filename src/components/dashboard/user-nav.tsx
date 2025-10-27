@@ -11,26 +11,38 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { currentUser } from "@/lib/placeholder-data"
+import { useAuth, useUser } from "@/firebase";
+import { signOut } from "firebase/auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export function UserNav() {
-  const user = currentUser;
-  const userInitials = user.name.split(' ').map(n => n[0]).join('');
+  const { user } = useUser();
+  const auth = useAuth();
   const router = useRouter();
 
   const handleLogout = () => {
-    // In a real app, you would have actual logout logic here
-    router.push('/');
+    signOut(auth).then(() => {
+      router.push('/');
+    });
   }
+  
+  if (!user) {
+    return (
+      <Button asChild>
+        <Link href="/">Login</Link>
+      </Button>
+    )
+  }
+
+  const userInitials = user.displayName?.split(' ').map(n => n[0]).join('') || user.email?.charAt(0).toUpperCase();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
-            <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint={user.imageHint} />
+            <AvatarImage src={user.photoURL || ''} alt={user.displayName || ''} />
             <AvatarFallback>{userInitials}</AvatarFallback>
           </Avatar>
         </Button>
@@ -38,7 +50,7 @@ export function UserNav() {
       <DropdownMenuContent className="w-56" align="end" forceMount>
         <DropdownMenuLabel className="font-normal">
           <div className="flex flex-col space-y-1">
-            <p className="text-sm font-medium leading-none">{user.name}</p>
+            <p className="text-sm font-medium leading-none">{user.displayName}</p>
             <p className="text-xs leading-none text-muted-foreground">
               {user.email}
             </p>

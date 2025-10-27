@@ -7,14 +7,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { currentUser } from "@/lib/placeholder-data";
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
+import { useUser } from "@/firebase";
 
 export default function ProfilePage() {
     const { toast } = useToast();
-    const user = currentUser;
-    const userInitials = user.name.split(' ').map(n => n[0]).join('');
+    const { user } = useUser();
+    
+    if (!user) {
+        return <p>Please log in to see your profile.</p>
+    }
+
+    const userInitials = user.displayName?.split(' ').map(n => n[0]).join('') || user.email?.charAt(0).toUpperCase();
 
     const handleSaveChanges = () => {
         toast({
@@ -43,11 +48,11 @@ export default function ProfilePage() {
                 <CardHeader>
                     <div className="flex items-center gap-4">
                         <Avatar className="h-20 w-20">
-                            <AvatarImage src={user.avatarUrl} alt={user.name} data-ai-hint={user.imageHint} />
+                            <AvatarImage src={user.photoURL || ''} alt={user.displayName || ''} />
                             <AvatarFallback className="text-2xl">{userInitials}</AvatarFallback>
                         </Avatar>
                         <div>
-                            <CardTitle className="text-2xl">{user.name}</CardTitle>
+                            <CardTitle className="text-2xl">{user.displayName}</CardTitle>
                             <CardDescription>{user.email}</CardDescription>
                         </div>
                     </div>
@@ -55,11 +60,11 @@ export default function ProfilePage() {
                 <CardContent className="space-y-4">
                     <div className="space-y-2">
                         <Label htmlFor="name">Name</Label>
-                        <Input id="name" defaultValue={user.name} />
+                        <Input id="name" defaultValue={user.displayName || ''} />
                     </div>
                      <div className="space-y-2">
                         <Label htmlFor="email">Email</Label>
-                        <Input id="email" type="email" defaultValue={user.email} />
+                        <Input id="email" type="email" defaultValue={user.email || ''} readOnly />
                     </div>
                      <Button onClick={handleSaveChanges}>Save Changes</Button>
                 </CardContent>

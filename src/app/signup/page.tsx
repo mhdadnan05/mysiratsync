@@ -6,9 +6,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { SiratSyncLogo } from "@/components/logo"
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth, useUser } from "@/firebase";
+import { createUserWithEmailAndPassword, updateProfile, GoogleAuthProvider, signInWithPopup } from "firebase/auth";
 
 export default function SignupPage() {
   const [name, setName] = useState('');
@@ -16,6 +18,14 @@ export default function SignupPage() {
   const [password, setPassword] = useState('');
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
+  const { user, isUserLoading } = useUser();
+
+  useEffect(() => {
+    if (!isUserLoading && user) {
+      router.push('/dashboard');
+    }
+  }, [user, isUserLoading, router]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,9 +37,46 @@ export default function SignupPage() {
       });
       return;
     }
-    // In a real app, you'd have actual signup logic here
-    router.push('/dashboard');
+    createUserWithEmailAndPassword(auth, email, password)
+      .then((userCredential) => {
+        if(userCredential.user){
+          return updateProfile(userCredential.user, { displayName: name });
+        }
+      })
+      .then(() => {
+        router.push('/dashboard');
+      })
+      .catch((error) => {
+        toast({
+          title: "Signup Failed",
+          description: error.message,
+          variant: "destructive",
+        });
+      });
   };
+
+  const handleGoogleSignIn = () => {
+    const provider = new GoogleAuthProvider();
+    signInWithPopup(auth, provider)
+      .then(() => {
+        router.push('/dashboard');
+      })
+      .catch((error) => {
+        toast({
+          title: "Google Sign-Up Failed",
+          description: error.message,
+          variant: "destructive",
+        });
+      });
+  };
+  
+  if (isUserLoading || (!isUserLoading && user)) {
+    return (
+        <div className="w-full h-screen flex items-center justify-center">
+            <p>Loading...</p>
+        </div>
+    );
+  }
 
   return (
     <div className="w-full h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900 p-4">
@@ -85,7 +132,7 @@ export default function SignupPage() {
               <Button type="submit" className="w-full">
                 Create Account
               </Button>
-              <Button variant="outline" className="w-full">
+              <Button variant="outline" className="w-full" type="button" onClick={handleGoogleSignIn}>
                 Sign up with Google
               </Button>
             </form>

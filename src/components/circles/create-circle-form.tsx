@@ -22,8 +22,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Heart, Lock, Users } from "lucide-react"
 import { Label } from "@/components/ui/label";
-import { currentUser } from "@/lib/placeholder-data";
 import { useCircles } from "@/context/circles-context";
+import { useUser } from "@/firebase";
 
 const formSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters.").max(50),
@@ -38,6 +38,7 @@ export function CreateCircleForm() {
   const searchParams = useSearchParams();
   const { toast } = useToast();
   const { addCircle } = useCircles();
+  const { user } = useUser();
   
   const isFamilyFlow = searchParams.get('family') === 'true';
 
@@ -51,13 +52,21 @@ export function CreateCircleForm() {
   })
 
   function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!user) {
+        toast({
+            title: "Authentication Error",
+            description: "You must be logged in to create a circle.",
+            variant: "destructive"
+        });
+        return;
+    }
     const newCircle = {
       id: `circle${Date.now()}`,
       name: values.name,
       description: values.description || '',
       type: values.type,
-      admin_id: currentUser.id,
-      members: [currentUser.id],
+      admin_id: user.uid,
+      members: [user.uid],
       settings: {
         visibility: 'named' as const,
         max_members: 100,
